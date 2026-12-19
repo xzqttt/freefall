@@ -20,6 +20,11 @@ import Testing
 }
 
 @MainActor
+@Test func configureManuallyOffersMagpie() {
+    #expect(OnboardingView.manualProviders.contains { $0.value == "Magpie" && $0.title == "Magpie" })
+}
+
+@MainActor
 @Test func everyManualChoiceIsAKnownProvider() {
     let known = Set(BrainLaunch.providers.map(\.name))
     for choice in OnboardingView.manualProviders {

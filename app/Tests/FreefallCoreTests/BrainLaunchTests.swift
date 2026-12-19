@@ -13,6 +13,8 @@ import Testing
         #expect(BrainLaunch.keyAccounts == ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY",
                                             "DEEPSEEK_API_KEY"])
         #expect(BrainLaunch.spec(provider: "DeepSeek", model: "") == "deepseek:deepseek-flash")
+        #expect(BrainLaunch.spec(provider: "Magpie", model: "") == "magpie:workbuddy/hy4flash-free")
+        #expect(BrainLaunch.provider(named: "Magpie").keyAccount == nil)
         #expect(BrainLaunch.provider(named: "Demo").keyAccount == nil)
     }
 
@@ -106,6 +108,7 @@ import Testing
         #expect(BrainLaunch.effectiveMode(requested: .drive, provider: "OpenAI", driveConsent: true) == .drive)
         #expect(BrainLaunch.effectiveMode(requested: .drive, provider: "OpenAI", driveConsent: false) == .background)
         #expect(BrainLaunch.effectiveMode(requested: .background, provider: "Local", driveConsent: false) == .background)
+        #expect(BrainLaunch.effectiveMode(requested: .background, provider: "Magpie", driveConsent: false) == .background)
         #expect(BrainLaunch.effectiveMode(requested: .dryRun, provider: "Gemini", driveConsent: true) == .dryRun)
     }
 

@@ -18,6 +18,8 @@ def test_local_servers_requires_200_openai_json_and_skips_loopback_proxy(monkeyp
             return httpx.Response(403, text="proxy denied")
         if port == 8000:
             return httpx.Response(200, text="<html>not an openai server</html>")
+        if port == 3425:
+            return httpx.Response(200, json={"object": "list", "data": [{"id": "workbuddy/hy4flash-free"}]})
         raise AssertionError(f"unexpected port {port}")
 
     cfg = Config()
@@ -25,6 +27,7 @@ def test_local_servers_requires_200_openai_json_and_skips_loopback_proxy(monkeyp
     assert status["ollama"] == f"reachable at {cfg.base_url('ollama')} (1 models)"
     assert status["lmstudio"] == f"HTTP 403 ({cfg.base_url('lmstudio')})"
     assert status["vllm"] == f"unexpected response ({cfg.base_url('vllm')})"
+    assert status["magpie"] == f"reachable at {cfg.base_url('magpie')} (1 models)"
 
 
 def test_local_servers_loopback_does_not_hit_proxy(monkeypatch):
@@ -52,6 +55,7 @@ def test_local_servers_sends_bearer_auth_when_ollama_api_key_is_set(monkeypatch)
     # public #1276, #1283: Ollama's key goes to Ollama's address only.
     token = "-".join(["synthetic", "ollama", "doctor"])
     monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    monkeypatch.delenv("MAGPIE_API_KEY", raising=False)
     seen_headers: dict[int, str | None] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -72,5 +76,5 @@ def test_local_servers_sends_bearer_auth_when_ollama_api_key_is_set(monkeypatch)
     seen_headers.clear()
     status_with_key = dict(asyncio.run(_local_servers(cfg, transport=httpx.MockTransport(handler))))
     assert seen_headers[11434] == f"Bearer {token}"
-    assert seen_headers[1234] is None and seen_headers[8000] is None
+    assert seen_headers[1234] is None and seen_headers[8000] is None and seen_headers[3425] is None
     assert status_with_key["ollama"] == f"reachable at {cfg.base_url('ollama')} (1 models)"
